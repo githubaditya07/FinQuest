@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinQuest</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mvBg: "#020617",
+            mvAccent: "#22c55e",
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="bg-mvBg text-slate-100 min-h-screen flex items-center justify-center">
+  <div class="w-full max-w-md">
+    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-8">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-mvAccent">FinQuest</h1>
+        <p class="text-slate-400 text-sm mt-1">Create your account</p>
+      </div>
+
+      <form id="signup-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-slate-400 mb-2">Username</label>
+          <input id="username-input" type="text" required
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-white focus:border-mvAccent focus:outline-none"
+            placeholder="Enter your username">
+        </div>
+
+        <div>
+          <label class="block text-sm text-slate-400 mb-2">Email</label>
+          <input id="email-input" type="email" required
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-white focus:border-mvAccent focus:outline-none"
+            placeholder="you@example.com">
+        </div>
+
+        <div>
+          <label class="block text-sm text-slate-400 mb-2">Password</label>
+          <input id="password-input" type="password" required
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-white focus:border-mvAccent focus:outline-none"
+            placeholder="At least 6 characters">
+        </div>
+
+        <button type="submit"
+          class="w-full bg-mvAccent hover:bg-emerald-600 text-black font-semibold py-2 rounded-xl transition">
+          Create Account
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <p class="text-slate-400 text-sm">Already have an account?
+          <a href="index.html" class="text-mvAccent hover:underline">Open Dashboard</a>
+        </p>
+      </div>
+
+      <div id="error-message" class="mt-4 hidden text-red-400 text-sm bg-red-500/10 border border-red-500/50 rounded-lg p-3"></div>
+      <div id="loading" class="mt-4 hidden text-slate-400 text-sm text-center">Creating account...</div>
+    </div>
+  </div>
+
+  <!-- Use Supabase auth directly for fast signup (falls back to backend later) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="api.js"></script>
+  <script>
+    // Supabase client (same project used in index.html)
+    const supabaseClient = supabase.createClient(
+      'https://slxyuxdfwdjvamuewmbs.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNseHl1eGRmd2RqdmFtdWV3bWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQyMzc3MDUsImV4cCI6MjA3OTgxMzcwNX0.4L1Dp_xrnMe4iJQBzMEi-koXhDHaJwBUXEMkSyLD17s'
+    );
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username-input').value.trim();
+      const email = document.getElementById('email-input').value.trim();
+      const password = document.getElementById('password-input').value;
+      const errorEl = document.getElementById('error-message');
+      const loadingEl = document.getElementById('loading');
+
+      try {
+        errorEl.classList.add('hidden');
+        loadingEl.classList.remove('hidden');
+
+        // Sign up via Supabase
+        const { data: signData, error: signError } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { username }
+          }
+        });
+
+        if (signError) throw signError;
+
+        // If session not returned (email confirm flow), try sign in immediately for demo
+        let session = signData?.session;
+        if (!session) {
+          const { data: loginData, error: loginError } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (loginError) throw loginError;
+          session = loginData.session;
+        }
+
+        if (!session) throw new Error('No session returned. Check Supabase confirmation settings.');
+
+        // Save token in localStorage so the frontend continues to the dashboard
+        setAuthToken(session.access_token);
+        loadingEl.classList.add('hidden');
+        window.location.href = 'index.html';
+      } catch (error) {
+        loadingEl.classList.add('hidden');
+        errorEl.textContent = error.message || error.error_description || 'Signup failed';
+        errorEl.classList.remove('hidden');
+      }
+    });
+
+    // If already have token, go to dashboard
+    if (getAuthToken()) window.location.href = 'index.html';
+  </script>
+</body>
+</html>

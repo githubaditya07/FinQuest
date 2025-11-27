@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MoneyVerse - Gamified Spending Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Tailwind CDN -->
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind custom config (optional but makes colors nice) -->
+   <script>
+  const supabase = supabase.createClient(
+    "https://slxyuxdfwdjvamuewmbs.supabase.co", 
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNseHl1eGRmd2RqdmFtdWV3bWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQyMzc3MDUsImV4cCI6MjA3OTgxMzcwNX0.4L1Dp_xrnMe4iJQBzMEi-koXhDHaJwBUXEMkSyLD17s"
+  );
+</script>
+
+  <script>
+   
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mvBg: "#020617",
+            mvCard: "#020617",
+            mvAccent: "#22c55e",
+            mvAccentSoft: "#15803d",
+            mvDanger: "#f97373",
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Fonts (optional) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+    /* Simple glow effect for cards */
+    .mv-glow {
+      box-shadow: 0 0 40px rgba(34, 197, 94, 0.12);
+    }
+    .planet {
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+
+<body class="bg-mvBg text-slate-100 min-h-screen">
+  <!-- ================== NAVBAR ================== -->
+  <header
+    class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur sticky top-0 z-30"
+  >
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div
+          class="h-9 w-9 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-xl font-bold"
+        >
+          M
+        </div>
+        <div>
+          <div class="font-semibold tracking-tight text-lg">
+            FinQuest
+          </div>
+          <p class="text-xs text-slate-400 -mt-1">
+            Turn your money into a game.
+          </p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a href="trading.html" class="hover:text-emerald-400">Virtual Trading</a>
+        <a href="#dashboard" class="hover:text-emerald-400">Dashboard</a>
+        <a href="#challenges" class="hover:text-emerald-400">Challenges</a>
+        <a href="#insights" class="hover:text-emerald-400">Insights</a>
+        <a href="#leaderboard" class="hover:text-emerald-400">Leaderboard</a>
+        <a href="#settings" class="hover:text-emerald-400">Settings</a>
+
+
+      </nav>
+
+      <button
+        class="px-3 py-1.5 text-xs rounded-full border border-emerald-500/60 bg-emerald-500/10 hover:bg-emerald-500/20 transition"
+      >
+        Hackathon Demo Mode
+      </button>
+        <button id="logout-btn"
+          class="px-3 py-1.5 text-xs rounded-full border border-red-500/60 bg-red-500/10 hover:bg-red-500/20 transition text-red-400"
+        >
+          Logout
+        </button>
+    </div>
+  </header>
+
+  <!-- ================== HERO SECTION ================== -->
+    <script src="api.js"></script>
+  <section
+    class="max-w-7xl mx-auto px-4 pt-8 pb-6 grid md:grid-cols-2 gap-8 items-center"
+  >
+    <!-- Left text -->
+    <div>
+      <p class="text-xs font-semibold tracking-[0.35em] text-emerald-400">
+        WELCOME TO MONEYVERSE
+      </p>
+      <h1 class="mt-3 text-3xl md:text-4xl font-semibold leading-tight">
+        Control overspending by playing a
+        <span class="text-emerald-400">game</span>, not reading boring
+        spreadsheets.
+      </h1>
+      <p class="mt-4 text-sm md:text-base text-slate-400">
+        Every time you spend, your avatar reacts, your world evolves, and
+        your XP rises or falls. Track expenses, fight overspending bosses,
+        and build strong money habits.
+      </p>
+      <div class="mt-6 flex items-center gap-3">
+        <a
+          href="#dashboard"
+          class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-sm font-semibold"
+        >
+          Open Money Dashboard
+        </a>
+        <button
+          class="px-4 py-2 rounded-full border border-slate-600 text-sm hover:border-emerald-400 hover:text-emerald-400"
+        >
+          View Demo Scenario
+        </button>
+      </div>
+      <div class="mt-4 text-xs text-slate-500">
+        Built by first-year students · Focus: Overspending · Features:
+        Gamification + Habit Building + Simple “AI” Insights
+      </div>
+    </div>
+
+    <!-- Right mock dashboard -->
+    <div
+      class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 md:p-5 mv-glow"
+    >
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+            Avatar Status
+          </p>
+          <h3 class="text-lg font-semibold" id="hero-username">
+            Your Money Guardian
+          </h3>
+        </div>
+        <span
+          class="px-2.5 py-1 rounded-full text-[10px] bg-emerald-500/10 border border-emerald-500/50 text-emerald-300"
+        >
+          LVL 5 • Saver
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div
+          class="h-20 w-20 rounded-3xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-4xl"
+        >
+          <span id="hero-avatar-emoji">😃</span>
+        </div>
+        <div class="flex-1 text-xs md:text-sm space-y-1">
+          <p class="flex justify-between">
+            <span class="text-slate-400">Today’s overspending risk</span>
+            <span class="text-emerald-400 font-semibold" id="hero-risk-label"
+              >LOW</span
+            >
+          </p>
+          <div class="h-1.5 rounded-full bg-slate-800">
+            <div
+              id="hero-risk-bar"
+              class="h-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400"
+              style="width: 35%"
+            ></div>
+          </div>
+          <p class="text-slate-400">
+            Tip: Finish today’s
+            <span class="text-emerald-400 font-medium"
+              >“No Swiggy After 8 PM”</span
+            >
+            challenge to unlock +40 XP.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-3 gap-3 text-[11px] md:text-xs">
+        <div
+          class="rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2"
+        >
+          <p class="text-slate-400 text-[10px] uppercase tracking-wide">
+            Today Spent
+          </p>
+          <p class="font-semibold text-sm mt-1">
+            ₹<span id="hero-today-spent">650</span>
+          </p>
+          <p class="text-[10px] text-emerald-400 mt-1">
+            Under daily cap 👍
+          </p>
+        </div>
+        <div
+          class="rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2"
+        >
+          <p class="text-slate-400 text-[10px] uppercase tracking-wide">
+            Monthly Budget
+          </p>
+          <p class="font-semibold text-sm mt-1">₹10,000</p>
+          <p class="text-[10px] text-slate-400 mt-1">
+            32% used so far
+          </p>
+        </div>
+        <div
+          class="rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2"
+        >
+          <p class="text-slate-400 text-[10px] uppercase tracking-wide">
+            XP / Level
+          </p>
+          <p class="font-semibold text-sm mt-1">
+            <span id="hero-xp">1450</span> XP
+          </p>
+          <p class="text-[10px] text-slate-400 mt-1">
+            +30 XP today
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================== MAIN DASHBOARD ================== -->
+   <!-- ================== USER SETTINGS ================== -->
+<section id="settings"
+  class="max-w-4xl mx-auto mt-10 mb-10 p-6 rounded-2xl border border-slate-800 bg-slate-950/70">
+
+  <h2 class="text-xl font-semibold mb-4">⚙️ User Settings</h2>
+  <p class="text-slate-400 text-sm mb-6">Customize your daily budget, starting balance, goal, and username.</p>
+
+  <form id="settings-form" class="grid md:grid-cols-2 gap-6 text-sm">
+
+    <!-- Username -->
+    <div>
+      <label class="block text-slate-400 mb-1">Your Name</label>
+      <input id="set-username" type="text"
+        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 focus:border-emerald-400"
+        placeholder="Enter your name">
+    </div>
+
+    <!-- Daily Budget -->
+    <div>
+      <label class="block text-slate-400 mb-1">Daily Budget (₹)</label>
+      <input id="set-daily-budget" type="number"
+        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 focus:border-emerald-400"
+        placeholder="500">
+    </div>
+
+    <!-- Monthly Budget -->
+    <div>
+      <label class="block text-slate-400 mb-1">Monthly Budget (₹)</label>
+      <input id="set-monthly-budget" type="number"
+        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 focus:border-emerald-400"
+        placeholder="10000">
+    </div>
+
+    <!-- Starting Wallet -->
+    <div>
+      <label class="block text-slate-400 mb-1">Starting Wallet Balance (₹)</label>
+      <input id="set-wallet" type="number"
+        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 focus:border-emerald-400"
+        placeholder="10000">
+    </div>
+
+    <!-- Saving Goal Name -->
+    <div>
+      <label class="block text-slate-400 mb-1">Saving Goal Name</label>
+      <input id="set-goal-name" type="text"
+        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 focus:border-emerald-400"
+        placeholder="New Headphones 🎧">
+    </div>
+
+    <!-- Saving Goal Amount -->
+    <div>
+      <label class="block text-slate-400 mb-1">Saving Goal Target (₹)</label>
+      <input id="set-goal-target" type="number"
+        class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 focus:border-emerald-400"
+        placeholder="3000">
+    </div>
+
+  </form>
+
+  <!-- Save button -->
+  <button id="save-settings-btn"
+    class="mt-6 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-sm font-semibold">
+    Save Settings
+  </button>
+
+  <!-- Reset button -->
+  <button id="reset-data-btn"
+    class="mt-6 ml-3 px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-sm font-semibold">
+    Reset All Data
+  </button>
+
+</section>
+
+  <main
+    id="dashboard"
+    class="max-w-7xl mx-auto px-4 pb-10 space-y-8"
+  >
+    <!-- SECTION TITLE -->
+    <div class="flex items-end justify-between">
+      <div>
+        <p class="text-xs tracking-[0.25em] text-emerald-400">
+          DASHBOARD
+        </p>
+        <h2 class="mt-1 text-xl md:text-2xl font-semibold">
+          Your MoneyVerse Control Center
+        </h2>
+        <p class="text-xs md:text-sm text-slate-400 mt-1">
+          Add expenses, see your avatar’s mood, track habits, and monitor
+          overspending risk — all in one gamified view.
+        </p>
+      </div>
+      <div class="hidden md:flex gap-2 text-xs">
+        <button
+          class="px-3 py-1.5 rounded-full border border-slate-700 hover:border-emerald-400"
+        >
+          Today
+        </button>
+        <button
+          class="px-3 py-1.5 rounded-full border border-slate-700 hover:border-emerald-400"
+        >
+          This Week
+        </button>
+        <button
+          class="px-3 py-1.5 rounded-full border border-slate-700 hover:border-emerald-400"
+        >
+          This Month
+        </button>
+      </div>
+    </div>
+
+    <!-- GRID: AVATAR + ADD EXPENSE + STATS -->
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- AVATAR CARD -->
+      <section
+        class="md:col-span-1 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col gap-4"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              MONEY GUARDIAN
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Your Avatar’s Mood
+            </h3>
+          </div>
+          <span
+            id="avatar-level-badge"
+            class="px-2 py-1 rounded-full text-[10px] border border-emerald-500/60 bg-emerald-500/10 text-emerald-300"
+          >
+            LVL 1 • Newbie
+          </span>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+          <div
+            class="h-24 w-24 rounded-[32px] bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-5xl"
+          >
+            <span id="avatar-emoji">😐</span>
+          </div>
+          <p
+            id="avatar-status-text"
+            class="text-xs text-center text-slate-300"
+          >
+            Add some expenses to see how your avatar reacts to your
+            spending!
+          </p>
+          <div class="w-full mt-1">
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span>Overspending risk</span>
+              <span id="avatar-risk-label">-</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-800 mt-1">
+              <div
+                id="avatar-risk-bar"
+                class="h-1.5 rounded-full bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-[11px] text-slate-400 space-y-1.5">
+          <p>
+            <span class="font-semibold text-slate-200">Rule:</span> If
+            today’s spending exceeds your daily budget, avatar becomes
+            <span class="text-rose-400">sad 😭</span>. Otherwise it stays
+            <span class="text-emerald-400">happy 😃</span>.
+          </p>
+          <p>
+            This looks like “AI”, but is actually a simple rule-based
+            system — perfect for first-year implementation.
+          </p>
+        </div>
+      </section>
+
+      <!-- ADD EXPENSE FORM -->
+      <section
+        class="md:col-span-1 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col gap-3"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              NEW ENTRY
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Add an Expense (Demo)
+            </h3>
+          </div>
+        </div>
+
+        <form id="expense-form" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Amount (₹)</label>
+              <input
+                id="amount-input"
+                type="number"
+                min="1"
+                class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-emerald-400"
+                placeholder="e.g., 250"
+                required
+              />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Category</label>
+              <select
+                id="category-input"
+                class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-emerald-400"
+              >
+                <option value="food">Food / Swiggy</option>
+                <option value="shopping">Shopping</option>
+                <option value="travel">Travel</option>
+                <option value="subscriptions">Subscriptions</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Mood while spending</label>
+              <select
+                id="mood-input"
+                class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-emerald-400"
+              >
+                <option value="happy">🙂 Happy</option>
+                <option value="sad">😢 Sad</option>
+                <option value="stressed">😡 Stressed</option>
+                <option value="bored">😴 Bored</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tag</label>
+              <input
+                id="note-input"
+                type="text"
+                class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs focus:outline-none focus:border-emerald-400"
+                placeholder="e.g., impulsive, planned..."
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full mt-2 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-semibold"
+          >
+            Add Expense & Update Avatar
+          </button>
+        </form>
+
+        <div class="text-[11px] text-slate-500">
+          We store demo data in
+          <span class="font-semibold text-slate-200">localStorage</span>
+          so it works without any backend. You can replace this later with
+          Firebase.
+        </div>
+      </section>
+
+      <!-- QUICK STATS + ANALYZER -->
+      <section
+        class="md:col-span-1 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 flex flex-col gap-3"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              STATS & ANALYZER
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Today’s Summary (Rule-Based “AI”)
+            </h3>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <div
+            class="rounded-xl bg-slate-900/70 border border-slate-800 p-3"
+          >
+            <p class="text-[10px] text-slate-400 uppercase tracking-wide">
+              Today spent
+            </p>
+            <p class="mt-1 text-sm font-semibold">
+              ₹<span id="today-total">0</span>
+            </p>
+            <p class="text-[10px] text-slate-400 mt-1">
+              Daily budget: ₹<span id="daily-budget">500</span>
+            </p>
+          </div>
+          <div
+            class="rounded-xl bg-slate-900/70 border border-slate-800 p-3"
+          >
+            <p class="text-[10px] text-slate-400 uppercase tracking-wide">
+              Top category
+            </p>
+            <p class="mt-1 text-sm font-semibold" id="top-category">
+              -
+            </p>
+            <p class="text-[10px] text-slate-400 mt-1">
+              Shows where you overspend
+            </p>
+          </div>
+          <div
+            class="rounded-xl bg-slate-900/70 border border-slate-800 p-3"
+          >
+            <p class="text-[10px] text-slate-400 uppercase tracking-wide">
+              Mood trend
+            </p>
+            <p class="mt-1 text-sm font-semibold" id="mood-trend">
+              -
+            </p>
+            <p class="text-[10px] text-slate-400 mt-1">
+              Tracks emotional spending
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="analyzer-output"
+          class="mt-2 text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl p-3 leading-relaxed"
+        >
+          Add an expense to generate insights about your overspending
+          patterns.
+        </div>
+      </section>
+    </div>
+
+    <!-- ================== CHART + CHALLENGES + HABITS ================== -->
+    <section
+      id="insights"
+      class="grid lg:grid-cols-3 gap-6 items-start"
+    >
+      <!-- SPENDING CHART + PLANETS -->
+      <div
+        class="lg:col-span-1 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-3"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              CATEGORY BREAKDOWN
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Where your money is going
+            </h3>
+          </div>
+        </div>
+
+        <div class="h-48">
+          <canvas id="spending-chart"></canvas>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-[10px] mt-2">
+          <div
+            class="planet h-14 bg-slate-900 border border-slate-800 shadow-inner"
+          >
+            FOOD
+          </div>
+          <div
+            class="planet h-14 bg-slate-900 border border-slate-800 shadow-inner"
+          >
+            SHOP
+          </div>
+          <div
+            class="planet h-14 bg-slate-900 border border-slate-800 shadow-inner"
+          >
+            TRAVEL
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 mt-2">
+          In a full version, each “planet” could be clickable and open a
+          detailed view. For the hackathon, this already feels immersive
+          and visual.
+        </p>
+      </div>
+
+      <!-- CHALLENGES -->
+      <section
+        id="challenges"
+        class="lg:col-span-1 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-3"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              ACTIVE CHALLENGES
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Fight Overspending Bosses
+            </h3>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <!-- Challenge 1 -->
+          <div
+            class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 flex gap-3"
+          >
+            <div
+              class="h-10 w-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-2xl"
+            >
+              👹
+            </div>
+            <div class="flex-1">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="font-semibold">
+                    Food Demon • No Swiggy After 8 PM
+                  </p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    If you spend on food after 8 PM, you lose 50 XP.
+                  </p>
+                </div>
+                <label class="flex items-center gap-1 text-[11px]">
+                  <input
+                    id="challenge-food-toggle"
+                    type="checkbox"
+                    class="rounded border-slate-600"
+                  />
+                  Active
+                </label>
+              </div>
+              <div class="mt-2">
+                <div class="flex justify-between text-[10px] text-slate-400">
+                  <span>Progress</span>
+                  <span id="challenge-food-progress-label">0 / 3 days</span>
+                </div>
+                <div class="h-1.5 bg-slate-800 rounded-full mt-1">
+                  <div
+                    id="challenge-food-progress-bar"
+                    class="h-1.5 rounded-full bg-emerald-500"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Challenge 2 -->
+          <div
+            class="rounded-xl border border-slate-700 bg-slate-900/70 p-3 flex gap-3"
+          >
+            <div
+              class="h-10 w-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl"
+            >
+              🛡️
+            </div>
+            <div class="flex-1">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="font-semibold">
+                    ₹500 / Day Survival Mode
+                  </p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    Stay under your daily budget to earn +40 XP per day.
+                  </p>
+                </div>
+              </div>
+              <p class="text-[11px] text-emerald-400 mt-2">
+                This is the default challenge linked to your avatar’s
+                mood.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-500">
+          For the hackathon, you can keep challenges rule-based (no
+          complex backend). Judges care more about the concept + UX than
+          full persistence.
+        </p>
+      </section>
+
+      <!-- HABITS + SAVING GOAL -->
+      <section
+        class="lg:col-span-1 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-4"
+      >
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+            HABITS
+          </p>
+          <h3 class="text-sm font-semibold mt-1">
+            Atomic Money Habits (Daily)
+          </h3>
+        </div>
+
+        <!-- Habit Checkboxes -->
+        <div class="space-y-2 text-xs">
+          <label class="flex items-start gap-2">
+            <input
+              id="habit-track-expense"
+              type="checkbox"
+              class="mt-[2px] rounded border-slate-600"
+            />
+            <span>
+              Track at least
+              <span class="font-semibold">one expense</span> today.
+            </span>
+          </label>
+          <label class="flex items-start gap-2">
+            <input
+              id="habit-delay-purchase"
+              type="checkbox"
+              class="mt-[2px] rounded border-slate-600"
+            />
+            <span>
+              Delay any non-essential purchase by
+              <span class="font-semibold">24 hours</span>.
+            </span>
+          </label>
+          <label class="flex items-start gap-2">
+            <input
+              id="habit-review"
+              type="checkbox"
+              class="mt-[2px] rounded border-slate-600"
+            />
+            <span>
+              Review today’s spending once before sleeping.
+            </span>
+          </label>
+        </div>
+
+        <div class="text-[11px] text-slate-400">
+          Each completed habit could give you +10 XP. For now, this is
+          just local to your browser.
+        </div>
+
+        <!-- Saving Goal -->
+        <div class="border-t border-slate-800 pt-3">
+          <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+            SAVING GOAL
+          </p>
+          <h3 class="text-sm font-semibold mt-1">
+            Visualize Your Goal
+          </h3>
+
+          <div class="mt-2 text-xs">
+            <p>
+              Goal:
+              <span class="font-semibold" id="goal-name"
+                >New Headphones 🎧</span
+              >
+            </p>
+            <p class="text-slate-400 mt-1">
+              Saved: ₹<span id="goal-saved">0</span> / ₹<span
+                id="goal-target"
+                >3000</span
+              >
+            </p>
+
+            <div class="mt-2">
+              <div class="h-2 rounded-full bg-slate-800">
+                <div
+                  id="goal-progress-bar"
+                  class="h-2 rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 mt-1">
+              Every time your total spending is under budget, we assume
+              you saved ₹100 towards this goal (for demo).
+            </p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================== LEADERBOARD + RECENT EXPENSES ================== -->
+    <section
+      id="leaderboard"
+      class="grid md:grid-cols-2 gap-6 items-start mt-4"
+    >
+      <!-- LEADERBOARD -->
+      <section
+        class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              FRIENDS & XP
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Savings Leaderboard (Demo Data)
+            </h3>
+          </div>
+        </div>
+
+        <table class="w-full text-xs mt-2">
+          <thead class="text-slate-400 text-[10px] uppercase">
+            <tr class="border-b border-slate-800">
+              <th class="py-2 text-left">Rank</th>
+              <th class="py-2 text-left">Player</th>
+              <th class="py-2 text-right">XP</th>
+              <th class="py-2 text-right">Streak</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body" class="text-[11px]">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+
+        <p class="text-[11px] text-slate-500 mt-2">
+          In a full version, this would come from Firebase. For your
+          hackathon, static JSON or in-memory data is enough to show the
+          concept.
+        </p>
+      </section>
+
+      <!-- RECENT EXPENSES LIST -->
+      <section
+        class="rounded-2xl border border-slate-800 bg-slate-950/70 p-4"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.25em] text-slate-500">
+              HISTORY
+            </p>
+            <h3 class="text-sm font-semibold mt-1">
+              Recent Expenses (Today)
+            </h3>
+          </div>
+        </div>
+
+        <div
+          id="expense-list"
+          class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs"
+        >
+          <!-- Filled by JS -->
+        </div>
+
+        <p class="text-[11px] text-slate-500 mt-2">
+          This list is stored in localStorage so your demo persists if
+          you refresh. No backend needed.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <!-- ================== FOOTER ================== -->
+  <footer class="border-t border-slate-800 mt-4">
+    <div
+      class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-[11px] text-slate-500"
+    >
+      <p>
+        MoneyVerse • Built for an Overspending Hackathon • First-year
+        student project
+      </p>
+      <p>
+        Tech: HTML, Tailwind, Vanilla JS, localStorage, Chart.js (no
+        backend required)
+      </p>
+    </div>
+  </footer>
+
+  <!-- ================== MAIN SCRIPT ================== -->
+  <script>
+    // ================= SETTINGS LOGIC =================
+
+    // Load existing values into the form
+    function loadSettingsForm() {
+      document.getElementById("set-username").value = state.username || "";
+      document.getElementById("set-daily-budget").value = state.dailyBudget || 500;
+      document.getElementById("set-monthly-budget").value = state.monthlyBudget || 10000;
+      document.getElementById("set-wallet").value = state.wallet || 0;
+
+      document.getElementById("set-goal-name").value = state.goal?.name || "New Headphones 🎧";
+      document.getElementById("set-goal-target").value = state.goal?.target || 3000;
+    }
+
+    // Save updated settings
+    function attachSettingsListeners() {
+      document.getElementById("save-settings-btn").addEventListener("click", () => {
+        
+          // Collect settings
+        state.username = document.getElementById("set-username").value;
+        state.dailyBudget = Number(document.getElementById("set-daily-budget").value) || state.dailyBudget;
+        state.monthlyBudget = Number(document.getElementById("set-monthly-budget").value) || state.monthlyBudget;
+        state.wallet = Number(document.getElementById("set-wallet").value) || state.wallet;
+          const goal = {
+            name: document.getElementById("set-goal-name").value || state.goal.name,
+            target: Number(document.getElementById("set-goal-target").value) || state.goal.target
+          };
+
+          // Call API
+          userAPI.updateSettings({
+            username: state.username,
+            dailyBudget: state.dailyBudget,
+            monthlyBudget: state.monthlyBudget,
+            wallet: state.wallet,
+            goal: goal
+          })
+          .then(result => {
+            state = result.user;
+            saveState();
+            renderAll();
+            alert("Settings updated successfully!");
+          })
+          .catch(error => {
+            alert('Error updating settings: ' + error.message);
+          });
+      });
+
+      // Reset all data
+      document.getElementById("reset-data-btn").addEventListener("click", () => {
+        if (!confirm("Are you sure you want to reset everything?")) return;
+
+          userAPI.resetData()
+            .then(result => {
+              state = result.user;
+              saveState();
+              loadSettingsForm();
+              renderAll();
+              alert("All data reset successfully!");
+            })
+            .catch(error => {
+              alert('Error resetting data: ' + error.message);
+            });
+      });
+    }
+
+    // ---------- SIMPLE STATE (localStorage) ----------
+    const DEFAULT_STATE = {
+  username: "",
+  dailyBudget: 500,
+  monthlyBudget: 10000,
+  wallet: 10000,
+
+  expenses: [],
+  xp: 1200,
+
+  goal: {
+    name: "New Headphones 🎧",
+    target: 3000,
+    saved: 0,
+  },
+
+  challengeFoodActive: false,
+  challengeFoodDays: 0,
+
+  habits: {
+    trackExpense: false,
+    delayPurchase: false,
+    review: false,
+  },
+};
+
+
+    function loadState() {
+      try {
+        const stored = localStorage.getItem("moneyverse-state");
+        if (!stored) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(stored);
+        return { ...DEFAULT_STATE, ...parsed };
+      } catch (e) {
+        console.error("Failed to parse state, resetting.", e);
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("moneyverse-state", JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    // ---------- HELPERS ----------
+    function getTodayDateKey() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10); // "YYYY-MM-DD"
+    }
+
+    function isToday(ts) {
+      const d = new Date(ts);
+      return d.toISOString().slice(0, 10) === getTodayDateKey();
+    }
+
+    // ---------- EXPENSE LOGIC ----------
+    function addExpense(amount, category, mood, note) {
+        expenseAPI.addExpense(amount, category, mood, note)
+          .then(result => {
+            // Update local state with server response
+            state.wallet = result.user.wallet;
+            state.xp = result.user.xp;
+            state.goal = result.user.goal;
+            state.habits.trackExpense = true;
+            saveState();
+            renderAll();
+          })
+          .catch(error => {
+            alert('Error adding expense: ' + error.message);
+          });
+    }
+
+    function calcTodayTotal() {
+      return state.expenses
+        .filter((e) => isToday(e.timestamp))
+        .reduce((sum, e) => sum + e.amount, 0);
+    }
+
+    function getCategoryTotalsToday() {
+      const totals = {
+        food: 0,
+        shopping: 0,
+        travel: 0,
+        subscriptions: 0,
+        other: 0,
+      };
+      state.expenses
+        .filter((e) => isToday(e.timestamp))
+        .forEach((e) => {
+          if (!totals[e.category]) totals[e.category] = 0;
+          totals[e.category] += e.amount;
+        });
+      return totals;
+    }
+
+    function getMoodCountsToday() {
+      const counts = {};
+      state.expenses
+        .filter((e) => isToday(e.timestamp))
+        .forEach((e) => {
+          counts[e.mood] = (counts[e.mood] || 0) + 1;
+        });
+      return counts;
+    }
+
+    // ---------- ANALYZER (RULE-BASED "AI") ----------
+    function generateAnalyzerText() {
+      const total = calcTodayTotal();
+      const catTotals = getCategoryTotalsToday();
+      const moodCounts = getMoodCountsToday();
+
+      if (state.expenses.filter((e) => isToday(e.timestamp)).length === 0) {
+        return "No expenses logged today. Add at least one expense to get personalized overspending insights.";
+      }
+
+      let lines = [];
+      lines.push(
+        `• You have spent ₹${total} today. Your daily budget is ₹${state.dailyBudget}.`
+      );
+
+      // Category overspending rules
+      const totalNonZero = Object.values(catTotals).reduce(
+        (s, v) => s + v,
+        0
+      );
+      if (totalNonZero > 0) {
+        const foodShare = (catTotals.food / totalNonZero) * 100 || 0;
+        const shopShare = (catTotals.shopping / totalNonZero) * 100 || 0;
+        const travelShare = (catTotals.travel / totalNonZero) * 100 || 0;
+
+        if (foodShare > 40) {
+          lines.push(
+            "• You are overspending heavily on Food / Swiggy. Try a 'No Swiggy After 8 PM' challenge for 3 days."
+          );
+        }
+        if (shopShare > 30) {
+          lines.push(
+            "• Shopping is taking a big chunk of your money. Delay non-essential purchases by 24 hours."
+          );
+        }
+        if (travelShare > 20) {
+          lines.push(
+            "• Travel costs are high. Plan trips in advance or try pooling rides to reduce costs."
+          );
+        }
+      }
+
+      // Mood analysis
+      const maxMoodEntry = Object.entries(moodCounts).sort(
+        (a, b) => b[1] - a[1]
+      )[0];
+      if (maxMoodEntry) {
+        const [topMood, count] = maxMoodEntry;
+        if (topMood === "stressed" || topMood === "bored") {
+          lines.push(
+            `• Most of your spending today happened when you felt "${topMood}". This is emotional spending. Next time, walk for 5 minutes before spending.`
+          );
+        } else {
+          lines.push(
+            "• Most spending today happened when you were in a neutral/happy mood. This is healthier than emotional spending."
+          );
+        }
+      }
+
+      if (total > state.dailyBudget) {
+        lines.push(
+          "• You have crossed your daily budget. Your avatar will be sad and you lose some XP. Try to balance it out with a low-spend day tomorrow."
+        );
+      } else {
+        lines.push(
+          "• You are within your daily budget. Great job! Your avatar is happy and you earn bonus XP."
+        );
+      }
+
+      return lines.join("<br>");
+    }
+
+    // ---------- RENDER FUNCTIONS ----------
+    let chartInstance = null;
+
+    function renderAvatar() {
+      // Username update
+const heroUser = document.getElementById("hero-username");
+if (state.username && heroUser) {
+    heroUser.textContent = state.username + "'s Money Guardian";
+}
+
+      const todayTotal = calcTodayTotal();
+      const riskRatio = Math.min(1, todayTotal / state.dailyBudget);
+      const riskPercent = Math.round(riskRatio * 100);
+
+      const avatarEmojiEl = document.getElementById("avatar-emoji");
+      const avatarStatusText = document.getElementById(
+        "avatar-status-text"
+      );
+      const avatarRiskLabel = document.getElementById("avatar-risk-label");
+      const avatarRiskBar = document.getElementById("avatar-risk-bar");
+      const avatarLevelBadge = document.getElementById("avatar-level-badge");
+
+      // Hero mini avatar
+      const heroAvatarEmoji = document.getElementById(
+        "hero-avatar-emoji"
+      );
+      const heroRiskLabel = document.getElementById("hero-risk-label");
+      const heroRiskBar = document.getElementById("hero-risk-bar");
+      const heroTodaySpent = document.getElementById("hero-today-spent");
+      const heroXp = document.getElementById("hero-xp");
+
+      heroTodaySpent.textContent = todayTotal;
+      heroXp.textContent = state.xp;
+
+      let moodEmoji = "😐";
+      let riskText = "LOW";
+      if (riskRatio < 0.6) {
+        moodEmoji = "😃";
+        riskText = "LOW";
+      } else if (riskRatio < 1) {
+        moodEmoji = "😕";
+        riskText = "MEDIUM";
+      } else {
+        moodEmoji = "😭";
+        riskText = "HIGH";
+      }
+
+      avatarEmojiEl.textContent = moodEmoji;
+      heroAvatarEmoji.textContent = moodEmoji;
+      avatarRiskLabel.textContent = riskText;
+      heroRiskLabel.textContent = riskText;
+      avatarRiskBar.style.width = riskPercent + "%";
+      heroRiskBar.style.width = Math.min(100, riskPercent + 10) + "%";
+
+      if (todayTotal === 0) {
+        avatarStatusText.textContent =
+          "Your avatar is neutral. Start logging expenses to make it react.";
+      } else if (todayTotal <= state.dailyBudget) {
+        avatarStatusText.textContent =
+          "Nice work! You are under your daily budget. Your avatar is happy and you gained XP.";
+      } else {
+        avatarStatusText.textContent =
+          "Alert! You crossed your daily budget. Your avatar is sad, and you lost a bit of XP.";
+      }
+
+      // Level calculation: just a fun formula
+      const level = Math.max(1, Math.floor(state.xp / 300));
+      avatarLevelBadge.textContent = `LVL ${level} • ${
+        level < 3
+          ? "Newbie"
+          : level < 6
+          ? "Smart Saver"
+          : "Money Master"
+      }`;
+    }
+
+    function renderStatsAndAnalyzer() {
+      const todayTotal = calcTodayTotal();
+      const catTotals = getCategoryTotalsToday();
+      const moodCounts = getMoodCountsToday();
+
+      document.getElementById("today-total").textContent = todayTotal;
+      document.getElementById("daily-budget").textContent =
+        state.dailyBudget;
+        // Update wallet, monthly budget
+if (document.getElementById("wallet-display")) {
+    document.getElementById("wallet-display").textContent = state.wallet;
+}
+
+
+      // Top category
+      let topCat = "-";
+      let topCatAmount = 0;
+      for (const [cat, amt] of Object.entries(catTotals)) {
+        if (amt > topCatAmount) {
+          topCatAmount = amt;
+          topCat = cat;
+        }
+      }
+      const catLabels = {
+        food: "Food",
+        shopping: "Shopping",
+        travel: "Travel",
+        subscriptions: "Subscriptions",
+        other: "Other",
+      };
+      document.getElementById("top-category").textContent =
+        topCat === "-" ? "-" : `${catLabels[topCat]} (₹${topCatAmount})`;
+
+      // Mood trend
+      if (Object.keys(moodCounts).length === 0) {
+        document.getElementById("mood-trend").textContent = "-";
+      } else {
+        const maxMood = Object.entries(moodCounts).sort(
+          (a, b) => b[1] - a[1]
+        )[0][0];
+        const moodLabels = {
+          happy: "Mostly happy",
+          sad: "Mostly sad",
+          stressed: "Mostly stressed",
+          bored: "Mostly bored",
+        };
+        document.getElementById("mood-trend").textContent =
+          moodLabels[maxMood] || maxMood;
+      }
+
+      // Analyzer text
+      document.getElementById("analyzer-output").innerHTML =
+        generateAnalyzerText();
+    }
+
+    function renderChart() {
+      const catTotals = getCategoryTotalsToday();
+      const ctx = document.getElementById("spending-chart").getContext("2d");
+
+      const data = [
+        catTotals.food,
+        catTotals.shopping,
+        catTotals.travel,
+        catTotals.subscriptions,
+        catTotals.other,
+      ];
+      if (chartInstance) {
+        chartInstance.data.datasets[0].data = data;
+        chartInstance.update();
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: [
+            "Food",
+            "Shopping",
+            "Travel",
+            "Subscriptions",
+            "Other",
+          ],
+          datasets: [
+            {
+              data,
+              borderWidth: 0,
+              backgroundColor: [
+                "rgba(34, 197, 94, 0.9)",
+                "rgba(59, 130, 246, 0.9)",
+                "rgba(249, 115, 22, 0.9)",
+                "rgba(244, 63, 94, 0.9)",
+                "rgba(148, 163, 184, 0.9)",
+              ],
+            },
+          ],
+        },
+        options: {
+          plugins: {
+            legend: {
+              display: false,
+            },
+          },
+          cutout: "65%",
+        },
+      });
+    }
+
+    function renderGoal() {
+      document.getElementById("goal-name").textContent = state.goal.name;
+      document.getElementById("goal-target").textContent =
+        state.goal.target;
+      document.getElementById("goal-saved").textContent =
+        state.goal.saved;
+      const percent = Math.round(
+        (state.goal.saved / state.goal.target) * 100
+      );
+      document.getElementById("goal-progress-bar").style.width =
+        Math.min(100, percent) + "%";
+    }
+
+    function renderHabits() {
+      document.getElementById("habit-track-expense").checked =
+        state.habits.trackExpense;
+      document.getElementById("habit-delay-purchase").checked =
+        state.habits.delayPurchase;
+      document.getElementById("habit-review").checked =
+        state.habits.review;
+    }
+
+    function renderChallenges() {
+      const toggle = document.getElementById("challenge-food-toggle");
+      toggle.checked = state.challengeFoodActive;
+
+      const label = document.getElementById(
+        "challenge-food-progress-label"
+      );
+      const bar = document.getElementById("challenge-food-progress-bar");
+
+      const days = state.challengeFoodDays;
+      label.textContent = `${days} / 3 days`;
+      bar.style.width = `${(days / 3) * 100}%`;
+    }
+
+    function renderExpensesList() {
+      const listEl = document.getElementById("expense-list");
+      const today = state.expenses
+        .filter((e) => isToday(e.timestamp))
+        .sort((a, b) => b.timestamp - a.timestamp);
+
+      listEl.innerHTML = "";
+      if (today.length === 0) {
+        listEl.innerHTML =
+          '<p class="text-[11px] text-slate-400">No expenses yet. Add one using the form to see it here.</p>';
+        return;
+      }
+
+      today.forEach((e) => {
+        const time = new Date(e.timestamp).toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const catLabels = {
+          food: "Food",
+          shopping: "Shopping",
+          travel: "Travel",
+          subscriptions: "Subscription",
+          other: "Other",
+        };
+        const moodEmoji = {
+          happy: "🙂",
+          sad: "😢",
+          stressed: "😡",
+          bored: "😴",
+        }[e.mood];
+
+        const row = document.createElement("div");
+        row.className =
+          "flex justify-between items-center rounded-xl bg-slate-900/60 border border-slate-800 px-3 py-2";
+        row.innerHTML = `
+          <div class="text-[11px]">
+            <p class="font-semibold">₹${e.amount} • ${
+          catLabels[e.category] || e.category
+        }</p>
+            <p class="text-slate-400">${time}${
+          e.note ? " • " + e.note : ""
+        }</p>
+          </div>
+          <div class="text-right text-[11px] text-slate-400">
+            <p>${moodEmoji} ${e.mood}</p>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById("leaderboard-body");
+      tbody.innerHTML = "";
+
+      // demo data
+      const players = [
+        { name: "Aditya (You)", xp: state.xp, streak: 3 },
+        { name: "Yaman", xp: 1750, streak: 5 },
+        { name: "Rohan", xp: 1420, streak: 2 },
+        { name: "Mayank", xp: 900, streak: 1 }
+      ];
+
+      players
+        .sort((a, b) => b.xp - a.xp)
+        .forEach((p, idx) => {
+          const tr = document.createElement("tr");
+          tr.className = "border-b border-slate-800/60";
+          tr.innerHTML = `
+            <td class="py-2">${idx + 1}</td>
+            <td class="py-2 ${
+              p.name.includes("(You)")
+                ? "text-emerald-400 font-semibold"
+                : ""
+            }">${p.name}</td>
+            <td class="py-2 text-right">${p.xp}</td>
+            <td class="py-2 text-right">${p.streak} days</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function renderAll() {
+      renderAvatar();
+      renderStatsAndAnalyzer();
+      renderChart();
+      renderGoal();
+      renderHabits();
+      renderChallenges();
+      renderExpensesList();
+      renderLeaderboard();
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.addEventListener("DOMContentLoaded", () => {
+        // Logout handler
+        document.getElementById('logout-btn').addEventListener('click', () => {
+          removeAuthToken();
+          // Login page removed for demo — just reload to show logged-out state
+          alert('Logged out');
+          location.reload();
+        });
+
+      // Load settings form
+      loadSettingsForm();
+      attachSettingsListeners();
+
+      // Init form
+      const form = document.getElementById("expense-form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amount = Number(
+          document.getElementById("amount-input").value
+        );
+        const category = document.getElementById("category-input").value;
+        const mood = document.getElementById("mood-input").value;
+        const note = document.getElementById("note-input").value.trim();
+
+        if (!amount || amount <= 0) return;
+
+        addExpense(amount, category, mood, note);
+
+        // reset
+        form.reset();
+      });
+
+      // Habit checkboxes
+      document
+        .getElementById("habit-track-expense")
+        .addEventListener("change", (e) => {
+          state.habits.trackExpense = e.target.checked;
+          saveState();
+        });
+      document
+        .getElementById("habit-delay-purchase")
+        .addEventListener("change", (e) => {
+          state.habits.delayPurchase = e.target.checked;
+          saveState();
+        });
+      document
+        .getElementById("habit-review")
+        .addEventListener("change", (e) => {
+          state.habits.review = e.target.checked;
+          saveState();
+        });
+
+      // Challenge toggle
+      document
+        .getElementById("challenge-food-toggle")
+        .addEventListener("change", (e) => {
+          state.challengeFoodActive = e.target.checked;
+          saveState();
+          renderChallenges();
+        });
+
+      // Initial render
+      renderAll();
+
+        // Load user data from backend
+        userAPI.getProfile()
+          .then(result => {
+            state = result.user;
+            saveState();
+            loadSettingsForm();
+            renderAll();
+          })
+          .catch(error => {
+            console.error('Error loading user profile:', error);
+            // Fall back to local state if API fails
+            renderAll();
+          });
+    });
+  </script>
+</body>
+</html>

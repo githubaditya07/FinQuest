@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinQuest - Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mvBg: "#020617",
+            mvAccent: "#22c55e",
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="bg-mvBg text-slate-100 min-h-screen flex items-center justify-center">
+  <div class="w-full max-w-md">
+    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-8">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-mvAccent">FinQuest</h1>
+        <p class="text-slate-400 text-sm mt-1">Turn your money into a game</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-slate-400 mb-2">Email</label>
+          <input id="email-input" type="email" required
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-white focus:border-mvAccent focus:outline-none"
+            placeholder="you@example.com">
+        </div>
+
+        <div>
+          <label class="block text-sm text-slate-400 mb-2">Password</label>
+          <input id="password-input" type="password" required
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-white focus:border-mvAccent focus:outline-none"
+            placeholder="••••••••">
+        </div>
+
+        <button type="submit"
+          class="w-full bg-mvAccent hover:bg-emerald-600 text-black font-semibold py-2 rounded-xl transition">
+          Login
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <p class="text-slate-400 text-sm">Don't have an account?
+          <a href="signup.html" class="text-mvAccent hover:underline">Sign up</a>
+        </p>
+      </div>
+
+      <div id="error-message" class="mt-4 hidden text-red-400 text-sm bg-red-500/10 border border-red-500/50 rounded-lg p-3"></div>
+      <div id="loading" class="mt-4 hidden text-slate-400 text-sm text-center">Logging in...</div>
+    </div>
+  </div>
+
+  <!-- Use Supabase auth directly for fast login (falls back to backend later) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="api.js"></script>
+  <script>
+    const supabaseClient = supabase.createClient(
+      'https://slxyuxdfwdjvamuewmbs.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNseHl1eGRmd2RqdmFtdWV3bWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQyMzc3MDUsImV4cCI6MjA3OTgxMzcwNX0.4L1Dp_xrnMe4iJQBzMEi-koXhDHaJwBUXEMkSyLD17s'
+    );
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email-input').value.trim();
+      const password = document.getElementById('password-input').value;
+      const errorEl = document.getElementById('error-message');
+      const loadingEl = document.getElementById('loading');
+
+      try {
+        errorEl.classList.add('hidden');
+        loadingEl.classList.remove('hidden');
+
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        const session = data.session;
+        if (!session) throw new Error('Login failed to return a session');
+
+        setAuthToken(session.access_token);
+        loadingEl.classList.add('hidden');
+        window.location.href = 'index.html';
+      } catch (error) {
+        loadingEl.classList.add('hidden');
+        errorEl.textContent = error.message || 'Login failed';
+        errorEl.classList.remove('hidden');
+      }
+    });
+
+    if (getAuthToken()) window.location.href = 'index.html';
+  </script>
+</body>
+</html>

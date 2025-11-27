@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MoneyVerse — Virtual Trading Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgDark: "#0f172a",
+            card: "#1e293b",
+            accent: "#22c55e",
+            accent2: "#38bdf8"
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-bgDark text-white min-h-screen">
+
+  <!-- NAVBAR -->
+  <header class="border-b border-slate-700 bg-slate-900/70 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <h1 class="font-bold text-xl">MoneyVerse Trading</h1>
+      <nav class="space-x-6 hidden md:block">
+        <a href="index.html" class="hover:text-accent">Home</a>
+        <a href="#market" class="hover:text-accent">Market</a>
+        <a href="#portfolio" class="hover:text-accent">Portfolio</a>
+        <a href="#game" class="hover:text-accent">Game Rules</a>
+      </nav>
+      <a href="index.html" class="px-3 py-1.5 rounded-lg bg-accent text-black text-sm">Back to Dashboard</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-10 space-y-10">
+
+    <!-- PAGE TITLE -->
+    <section>
+      <h2 class="text-3xl font-semibold">💹 Virtual Trading Simulator</h2>
+      <p class="text-slate-400 mt-1">
+        Make smart trades, grow your virtual money, and learn real financial skills — without losing real cash.
+      </p>
+    </section>
+
+    <!-- USER MONEY -->
+    <section class="bg-card rounded-2xl p-5 border border-slate-700">
+      <h3 class="text-xl font-semibold mb-3">Your Wallet</h3>
+
+      <div class="text-lg">
+        <span class="text-slate-300">Balance:</span>
+        <span id="wallet" class="text-accent font-bold">₹0</span>
+      </div>
+
+      <p class="text-sm text-slate-400 mt-1">
+        Start with ₹10,000 and grow your money by buying low & selling high.
+      </p>
+    </section>
+
+    <!-- MARKET TABLE -->
+    <section id="market" class="bg-card rounded-2xl p-5 border border-slate-700">
+      <h3 class="text-xl font-semibold mb-4">📈 Live Market</h3>
+
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-slate-400 border-b border-slate-700">
+            <th class="py-2 text-left">Stock</th>
+            <th class="py-2 text-center">Price</th>
+            <th class="py-2 text-center">Change</th>
+            <th class="py-2 text-right">Trade</th>
+          </tr>
+        </thead>
+        <tbody id="market-body">
+          <!-- JS fills rows -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PORTFOLIO -->
+    <section id="portfolio" class="bg-card rounded-2xl p-5 border border-slate-700">
+      <h3 class="text-xl font-semibold mb-4">📦 Your Portfolio</h3>
+
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-slate-400 border-b border-slate-700">
+            <th class="py-2 text-left">Stock</th>
+            <th class="py-2 text-center">Qty</th>
+            <th class="py-2 text-center">Avg Buy Price</th>
+            <th class="py-2 text-center">Current Value</th>
+            <th class="py-2 text-right">Sell</th>
+          </tr>
+        </thead>
+        <tbody id="portfolio-body">
+          <!-- JS fills rows -->
+        </tbody>
+      </table>
+
+      <p id="portfolio-empty" class="text-slate-500 text-sm mt-2 hidden">
+        You haven’t bought any stocks yet. Try buying from the market!
+      </p>
+    </section>
+
+    <!-- GAME RULES -->
+    <section id="game" class="bg-card rounded-2xl p-5 border border-slate-700">
+      <h3 class="text-xl font-semibold mb-3">🎮 Game Rules & Learning</h3>
+
+      <ul class="mt-2 space-y-2 text-slate-300 text-sm">
+        <li>• Prices update every 5 seconds.</li>
+        <li>• Buy low, sell high to maximize profit.</li>
+        <li>• Every trade improves decision-making skills.</li>
+        <li>• Teaches risk management & financial discipline.</li>
+        <li>• No real money involved — completely safe!</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- SCRIPT -->
+  <script>
+    // INITIAL DATA
+    let state = JSON.parse(localStorage.getItem("tradingState")) || {
+      wallet: 10000,
+      stocks: {
+        TATA: { price: 120, change: 0 },
+        RELIANCE: { price: 2400, change: 0 },
+        INFY: { price: 1500, change: 0 },
+        HDFC: { price: 1600, change: 0 },
+        ZOMATO: { price: 130, change: 0 },
+      },
+      portfolio: {} // { stockSymbol: { qty, avgPrice } }
+    };
+
+    function saveState() {
+      localStorage.setItem("tradingState", JSON.stringify(state));
+    }
+
+    // PRICE UPDATER
+    function updatePrices() {
+      for (let s in state.stocks) {
+        const p = state.stocks[s].price;
+        const change = (Math.random() * 6 - 3).toFixed(2); // random -3 to +3
+        const newPrice = Math.max(1, (p + Number(change)));
+
+        state.stocks[s].price = newPrice;
+        state.stocks[s].change = change;
+      }
+
+      saveState();
+      renderMarket();
+      renderPortfolio();
+    }
+    setInterval(updatePrices, 5000);
+
+    // BUY STOCK
+    function buy(stock) {
+      const price = state.stocks[stock].price;
+
+      if (state.wallet < price) {
+        alert("Not enough balance!");
+        return;
+      }
+
+      state.wallet -= price;
+
+      if (!state.portfolio[stock]) {
+        state.portfolio[stock] = { qty: 0, avgPrice: 0 };
+      }
+
+      let p = state.portfolio[stock];
+      p.avgPrice = ((p.avgPrice * p.qty) + price) / (p.qty + 1);
+      p.qty++;
+
+      saveState();
+      renderAll();
+    }
+
+    // SELL STOCK
+    function sell(stock) {
+      const p = state.portfolio[stock];
+      if (!p || p.qty === 0) {
+        alert("You don't own this stock!");
+        return;
+      }
+
+      const price = state.stocks[stock].price;
+      state.wallet += price;
+      p.qty--;
+
+      if (p.qty === 0) delete state.portfolio[stock];
+
+      saveState();
+      renderAll();
+    }
+
+    // RENDER MARKET
+    function renderMarket() {
+      const body = document.getElementById("market-body");
+      body.innerHTML = "";
+
+      for (let s in state.stocks) {
+        const st = state.stocks[s];
+
+        const row = `
+          <tr class="border-b border-slate-700">
+            <td class="py-2 font-semibold">${s}</td>
+            <td class="text-center">₹${st.price.toFixed(2)}</td>
+            <td class="text-center ${st.change >= 0 ? 'text-accent' : 'text-red-400'}">
+              ${st.change >= 0 ? '+' : ''}${st.change}
+            </td>
+            <td class="text-right">
+              <button onclick="buy('${s}')"
+                class="px-3 py-1 bg-accent text-black rounded-lg text-xs hover:bg-accent/80">
+                Buy
+              </button>
+            </td>
+          </tr>
+        `;
+
+        body.innerHTML += row;
+      }
+    }
+
+    // RENDER PORTFOLIO
+    function renderPortfolio() {
+      const body = document.getElementById("portfolio-body");
+      const empty = document.getElementById("portfolio-empty");
+
+      body.innerHTML = "";
+
+      const keys = Object.keys(state.portfolio);
+      empty.classList.toggle("hidden", keys.length !== 0);
+
+      for (let s of keys) {
+        const p = state.portfolio[s];
+        const currentValue = (p.qty * state.stocks[s].price).toFixed(2);
+
+        const row = `
+          <tr class="border-b border-slate-700">
+            <td class="py-2 font-semibold">${s}</td>
+            <td class="text-center">${p.qty}</td>
+            <td class="text-center">₹${p.avgPrice.toFixed(2)}</td>
+            <td class="text-center text-accent2">₹${currentValue}</td>
+            <td class="text-right">
+              <button onclick="sell('${s}')"
+                class="px-3 py-1 bg-red-500 text-black rounded-lg text-xs hover:bg-red-400">
+                Sell
+              </button>
+            </td>
+          </tr>
+        `;
+
+        body.innerHTML += row;
+      }
+    }
+
+    // RENDER WALLET
+    function renderWallet() {
+      document.getElementById("wallet").textContent = "₹" + state.wallet.toFixed(2);
+    }
+
+    function renderAll() {
+      renderWallet();
+      renderMarket();
+      renderPortfolio();
+    }
+
+    // INIT
+    document.addEventListener("DOMContentLoaded", renderAll);
+  </script>
+</body>
+</html>

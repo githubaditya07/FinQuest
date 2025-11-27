@@ -1,0 +1,10 @@
+node_modules/
+backend/node_modules/
+.env
+/.vscode/
+dist/
+*.log
+npm-debug.log*
+package-lock.json
+/.DS_Store
+/.idea/
